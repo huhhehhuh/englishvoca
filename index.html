@@ -159,6 +159,11 @@ try{ state.known = new Set(JSON.parse(localStorage.getItem("cs_known")||"[]")); 
 function saveKnown(){ try{ localStorage.setItem("cs_known", JSON.stringify([...state.known])); }catch(e){} }
 function keyOf(w){ return w.ch+"|"+w.list+"|"+w.en; }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function unitLabel(l){
+  if(/^\d+$/.test(l)) return "UNIT "+l;
+  const m=String(l).match(/^UNIT\s*(.+)$/i);
+  return "UNIT "+(m?m[1]:l);
+}
 
 // ---- Chapter dropdown ----
 const chapSel = document.getElementById("chapSel");
@@ -223,7 +228,7 @@ function render(){
   const multiChapter = new Set(rows.map(r=>r.ch)).size>1;
   let html="";
   groups.forEach(g=>{
-    const label = multiChapter ? `${g.ch} · List ${g.list}` : `List ${g.list}`;
+    const label = multiChapter ? `${g.ch} · ${unitLabel(g.list)}` : unitLabel(g.list);
     html += `<div class="listhdr"><span class="tag">${esc(label)}</span><span class="ln"></span><span class="n">${g.items.length}</span></div><div class="grid">`;
     g.items.forEach(w=>{
       const k=keyOf(w); const known=state.known.has(k);
